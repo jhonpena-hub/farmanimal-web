@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 e2e/flujos.spec.js:5:1 › E2E01 - Inicio muestra categorías y destacados (795ms)
+  ✓  2 e2e/flujos.spec.js:13:1 › E2E02 - Catálogo filtra por búsqueda (615ms)
+  ✓  3 e2e/flujos.spec.js:21:1 › E2E03 - Cliente agrega al carrito y confirma un pedido (811ms)
+  ✓  4 e2e/flujos.spec.js:38:1 › E2E04 - Login incorrecto muestra error y el correcto abre el panel (986ms)
+  ✓  5 e2e/flujos.spec.js:52:1 › E2E05 - Administrador crea un producto desde el formulario (982ms)
+  ✓  6 e2e/flujos.spec.js:69:1 › E2E06 - Diseño responsivo en celular (823ms)
+
+  6 passed (6.2s)

@@ -1,0 +1,31 @@
+
+> farmanimal-backend@1.0.0 test
+> cross-env NODE_ENV=test jest --runInBand --verbose
+
+PASS tests/api.test.js
+  Autenticación
+    ✓ TC01 - login correcto devuelve 200 y un token (92 ms)
+    ✓ TC02 - login con contraseña errada devuelve 401 (90 ms)
+  Productos (CRUD)
+    ✓ TC03 - GET /productos lista productos con su categoría (4 ms)
+    ✓ TC04 - POST /productos crea un producto (201) (5 ms)
+    ✓ TC05 - POST /productos con datos inválidos devuelve 400 y detalles (3 ms)
+    ✓ TC06 - POST /productos sin token devuelve 401 (2 ms)
+    ✓ TC07 - PUT /productos/:id actualiza el precio (6 ms)
+    ✓ TC08 - PATCH /productos/:id/stock suma mercancía al inventario (4 ms)
+    ✓ TC09 - GET /productos/:id inexistente devuelve 404 (3 ms)
+    ✓ TC10 - DELETE /productos/:id elimina y luego ya no existe (4 ms)
+  Categorías (relación con productos)
+    ✓ TC11 - no permite eliminar una categoría con productos (400) (2 ms)
+    ✓ TC12 - crea, actualiza y elimina una categoría vacía (7 ms)
+  Pedidos (lógica de negocio)
+    ✓ TC13 - crear pedido calcula el total y descuenta stock (5 ms)
+    ✓ TC14 - pedido con stock insuficiente devuelve 400 y no descuenta nada (5 ms)
+    ✓ TC15 - cancelar un pedido devuelve el stock al inventario (7 ms)
+    ✓ TC16 - JSON mal formado devuelve 400 (4 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        0.827 s, estimated 1 s
+Ran all test suites.

@@ -1,0 +1,109 @@
+newman
+
+Farmanimal API - Pruebas de validación
+
+→ 01 Login (POST) - 200
+  POST http://localhost:3000/api/auth/login [200 OK, 567B, 133ms]
+  ✓  Status 200
+  ✓  Devuelve token JWT
+  ✓  Usuario con rol
+
+→ 02 Login inválido (POST) - 401
+  POST http://localhost:3000/api/auth/login [401 Unauthorized, 313B, 94ms]
+  ✓  Status 401
+  ✓  Mensaje de error
+
+→ 03 Listar categorías (GET) - 200
+  GET http://localhost:3000/api/categorias [200 OK, 816B, 4ms]
+  ✓  Status 200
+  ✓  Es un arreglo
+  ✓  Cada categoría trae total_productos
+
+→ 04 Listar productos (GET) - 200
+  GET http://localhost:3000/api/productos [200 OK, 1.98kB, 5ms]
+  ✓  Status 200
+  ✓  Lista no vacía
+  ✓  Estructura del producto
+  ✓  Tiempo de respuesta < 500 ms
+
+→ 05 Crear producto (POST) - 201
+  POST http://localhost:3000/api/productos [201 Created, 547B, 6ms]
+  ✓  Status 201
+  ✓  Datos guardados
+  ✓  Tiene id numérico
+
+→ 06 Crear producto inválido (POST) - 400
+  POST http://localhost:3000/api/productos [400 Bad Request, 426B, 3ms]
+  ✓  Status 400
+  ✓  Incluye lista de errores
+
+→ 07 Crear producto sin token (POST) - 401
+  POST http://localhost:3000/api/productos [401 Unauthorized, 304B, 3ms]
+  ✓  Status 401
+
+→ 08 Ver producto (GET) - 200
+  GET http://localhost:3000/api/productos/7 [200 OK, 542B, 2ms]
+  ✓  Status 200
+  ✓  Es el producto creado
+
+→ 09 Actualizar producto (PUT) - 200
+  PUT http://localhost:3000/api/productos/7 [200 OK, 542B, 5ms]
+  ✓  Status 200
+  ✓  Precio actualizado
+  ✓  Stock actualizado
+
+→ 10 Ingreso de mercancía (PATCH) - 200
+  PATCH http://localhost:3000/api/productos/7/stock [200 OK, 542B, 4ms]
+  ✓  Status 200
+  ✓  Stock sumado (15 + 5)
+
+→ 11 Crear pedido (POST) - 201
+  POST http://localhost:3000/api/pedidos [201 Created, 520B, 4ms]
+  ✓  Status 201
+  ✓  Total = 2 x 47000
+  ✓  Estado inicial pendiente
+  ✓  Trae items
+
+→ 12 Pedido sin stock (POST) - 400
+  POST http://localhost:3000/api/pedidos [400 Bad Request, 351B, 13ms]
+  ✓  Status 400
+  ✓  Mensaje de stock
+
+→ 13 Cambiar estado pedido (PUT) - 200
+  PUT http://localhost:3000/api/pedidos/1 [200 OK, 516B, 4ms]
+  ✓  Status 200
+  ✓  Estado confirmado
+
+→ 14 Eliminar pedido (DELETE) - 200
+  DELETE http://localhost:3000/api/pedidos/1 [200 OK, 304B, 3ms]
+  ✓  Status 200
+
+→ 15 Eliminar producto (DELETE) - 200
+  DELETE http://localhost:3000/api/productos/7 [200 OK, 306B, 4ms]
+  ✓  Status 200
+  ✓  Mensaje de confirmación
+
+→ 16 Producto eliminado (GET) - 404
+  GET http://localhost:3000/api/productos/7 [404 Not Found, 306B, 1ms]
+  ✓  Status 404
+  ✓  Mensaje de no existe
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                16 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                16 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                38 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 535ms                                      │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 4.54kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 18ms [min: 1ms, max: 133ms, s.d.: 36ms] │
+└────────────────────────────────────────────────────────────────┘
