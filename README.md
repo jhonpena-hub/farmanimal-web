@@ -7,14 +7,14 @@ Proyecto del ACA de **Desarrollo Web** (CUN). Docente: Pedro Daniel Ospina Arias
 |---|---|
 | Frontend | React 19 + Vite + React Router + Bootstrap 5 |
 | Backend | Node.js 22 + Express (API REST) + JWT |
-| Base de datos | SQLite (better-sqlite3) |
+| Base de datos | SQLite (módulo node:sqlite incluido en Node.js, sin compilar nada) |
 | Pruebas | Jest + Supertest (16 casos), Postman/Newman (16 peticiones, 38 aserciones), Playwright E2E (6 flujos) |
 
 ![Arquitectura](docs/arquitectura.png)
 
 ## Cómo ejecutarlo
 
-Requisitos: **Node.js 20 o superior** y Git.
+Requisitos: **Node.js 22.13 o superior** (recomendado: la versión LTS de nodejs.org) y Git.
 
 ```bash
 # 1. Backend (terminal 1)

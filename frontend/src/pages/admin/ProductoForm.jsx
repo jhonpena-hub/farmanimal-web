@@ -88,8 +88,9 @@ export default function ProductoForm() {
           </div>
           <div className="col-md-4">
             <label className="form-label" htmlFor="imagen">URL de imagen</label>
-            <input id="imagen" type="url" className="form-control" value={form.imagen_url} onChange={set('imagen_url')} />
-            <div className="invalid-feedback">Debe ser una URL válida.</div>
+            <input id="imagen" type="text" className="form-control" placeholder="/productos/foto.jpg o https://..."
+              pattern="(https?://|/).+" value={form.imagen_url} onChange={set('imagen_url')} />
+            <div className="invalid-feedback">Use /productos/archivo.jpg o una dirección que empiece por https://</div>
           </div>
         </div>
         <div className="d-flex gap-2 mt-4">

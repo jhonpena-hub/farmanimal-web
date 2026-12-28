@@ -1,4 +1,5 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
@@ -6,6 +7,11 @@ export default function Navbar() {
   const { usuario, logout } = useAuth();
   const { unidades } = useCart();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [abierto, setAbierto] = useState(false);
+
+  // En celular, el menú se cierra solo al cambiar de página
+  useEffect(() => { setAbierto(false); }, [pathname]);
 
   return (
     <nav className="navbar navbar-expand-md navbar-dark bg-fa sticky-top shadow-sm">
@@ -13,11 +19,11 @@ export default function Navbar() {
         <Link className="navbar-brand fw-bold" to="/">
           <i className="bi bi-heart-pulse-fill me-2" />Farmanimal
         </Link>
-        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-          aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+        <button className="navbar-toggler" type="button" onClick={() => setAbierto(!abierto)}
+          aria-controls="menu" aria-expanded={abierto} aria-label="Abrir menú">
           <span className="navbar-toggler-icon" />
         </button>
-        <div className="collapse navbar-collapse" id="menu">
+        <div className={`collapse navbar-collapse ${abierto ? 'show' : ''}`} id="menu">
           <ul className="navbar-nav me-auto">
             <li className="nav-item"><NavLink className="nav-link" to="/" end>Inicio</NavLink></li>
             <li className="nav-item"><NavLink className="nav-link" to="/catalogo">Catálogo</NavLink></li>

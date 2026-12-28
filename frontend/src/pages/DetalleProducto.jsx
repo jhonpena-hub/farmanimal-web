@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, pesos } from '../services/api';
 import { useCart } from '../context/CartContext';
-import { iconoCategoria } from '../components/ProductCard';
+import ImagenProducto from '../components/ImagenProducto';
 import Alerta from '../components/Alerta';
 
 export default function DetalleProducto() {
@@ -29,9 +29,7 @@ export default function DetalleProducto() {
       </nav>
       <div className="row g-4">
         <div className="col-md-5">
-          <div className="producto-img producto-img-lg rounded shadow-sm">
-            {p.imagen_url ? <img src={p.imagen_url} alt={p.nombre} /> : <i className={`bi ${iconoCategoria(p.categoria_nombre)}`} />}
-          </div>
+          <ImagenProducto producto={p} grande />
         </div>
         <div className="col-md-7">
           <h1 className="h2">{p.nombre}</h1>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { pesos } from '../services/api';
 import { useCart } from '../context/CartContext';
+import ImagenProducto from './ImagenProducto';
 
 export const iconoCategoria = (nombre = '') => {
   const n = nombre.toLowerCase();
@@ -17,11 +18,7 @@ export default function ProductCard({ producto }) {
 
   return (
     <div className="card h-100 shadow-sm producto-card">
-      <div className="producto-img">
-        {producto.imagen_url
-          ? <img src={producto.imagen_url} alt={producto.nombre} />
-          : <i className={`bi ${iconoCategoria(producto.categoria_nombre)}`} aria-hidden="true" />}
-      </div>
+      <ImagenProducto producto={producto} />
       <div className="card-body d-flex flex-column">
         <span className="badge bg-fa-soft text-fa mb-2 align-self-start">{producto.categoria_nombre}</span>
         <h5 className="card-title mb-1">{producto.nombre}</h5>

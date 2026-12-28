@@ -7,8 +7,8 @@
     "test": "tests"
   },
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
+    "start": "node --no-warnings=ExperimentalWarning src/server.js",
+    "dev": "nodemon --exec \"node --no-warnings=ExperimentalWarning\" src/server.js",
     "test": "cross-env NODE_ENV=test jest --runInBand --verbose"
   },
   "keywords": [],
@@ -16,7 +16,6 @@
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^13.2.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
@@ -33,5 +32,8 @@
     "reporters": [
       "default"
     ]
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

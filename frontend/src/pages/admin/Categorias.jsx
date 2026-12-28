@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../services/api';
 import Alerta from '../../components/Alerta';
+import Dialogo from '../../components/Dialogo';
 
 const VACIA = { nombre: '', descripcion: '', especie: '' };
 
@@ -25,8 +26,12 @@ export default function Categorias() {
     } catch (err) { setError(err); }
   }
 
-  async function eliminar(c) {
-    if (!confirm(`¿Eliminar la categoría "${c.nombre}"?`)) return;
+  const [porEliminar, setPorEliminar] = useState(null);
+  const cancelar = useCallback(() => setPorEliminar(null), []);
+
+  async function eliminar() {
+    const c = porEliminar;
+    setPorEliminar(null);
     try { await api.eliminarCategoria(c.id); cargar(); } catch (err) { setError(err); }
   }
 
@@ -54,13 +59,22 @@ export default function Categorias() {
                 <td className="text-end">{c.total_productos}</td>
                 <td className="text-end text-nowrap">
                   <button className="btn btn-sm btn-outline-primary me-1" onClick={() => { setEditId(c.id); setForm({ nombre: c.nombre, descripcion: c.descripcion, especie: c.especie }); }}><i className="bi bi-pencil" /></button>
-                  <button className="btn btn-sm btn-outline-danger" onClick={() => eliminar(c)}><i className="bi bi-trash" /></button>
+                  <button className="btn btn-sm btn-outline-danger" onClick={() => setPorEliminar(c)}><i className="bi bi-trash" /></button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <Dialogo
+        abierto={Boolean(porEliminar)}
+        titulo="Eliminar categoría"
+        mensaje={porEliminar && `¿Seguro que desea eliminar la categoría "${porEliminar.nombre}"?`}
+        textoConfirmar="Eliminar"
+        variante="danger"
+        onConfirmar={eliminar}
+        onCancelar={cancelar}
+      />
     </div>
   );
 }

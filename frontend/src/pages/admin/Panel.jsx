@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, pesos } from '../../services/api';
 import Alerta from '../../components/Alerta';
+import Dialogo from '../../components/Dialogo';
 
 const COLORES = { pendiente: 'warning', confirmado: 'primary', entregado: 'success', cancelado: 'secondary' };
 
@@ -18,22 +19,40 @@ export default function Panel() {
 
   useEffect(() => { cargar(); }, []);
 
-  async function ingresar(p) {
-    const valor = prompt(`¿Cuántas unidades de "${p.nombre}" ingresan al inventario?`, '1');
-    const cantidad = Number(valor);
-    if (!valor || !Number.isInteger(cantidad) || cantidad < 1) return;
-    try { await api.ingresarStock(p.id, cantidad); setAviso(`Stock de ${p.nombre} actualizado`); cargar(); }
-    catch (e) { setError(e); }
+  const [dialogo, setDialogo] = useState(null); // { tipo: 'stock' | 'eliminar', producto }
+  const [detalle, setDetalle] = useState({}); // pedidos abiertos: { id: pedido con items }
+  const cerrarDialogo = useCallback(() => setDialogo(null), []);
+
+  async function confirmarDialogo(cantidad) {
+    const { tipo, producto: p } = dialogo;
+    setDialogo(null);
+    try {
+      if (tipo === 'stock') {
+        await api.ingresarStock(p.id, cantidad);
+        setAviso(`Se ingresaron ${cantidad} unidades de ${p.nombre}`);
+      } else {
+        await api.eliminarProducto(p.id);
+        setAviso(`Producto "${p.nombre}" eliminado`);
+      }
+      cargar();
+    } catch (e) { setError(e); }
   }
 
-  async function eliminar(p) {
-    if (!confirm(`¿Eliminar "${p.nombre}"?`)) return;
-    try { await api.eliminarProducto(p.id); setAviso('Producto eliminado'); cargar(); }
+  async function verDetalle(id) {
+    if (detalle[id]) {
+      const { [id]: _, ...resto } = detalle;
+      return setDetalle(resto);
+    }
+    try { setDetalle({ ...detalle, [id]: await api.pedido(id) }); }
     catch (e) { setError(e); }
   }
 
   async function cambiarEstado(id, estado) {
-    try { await api.cambiarEstadoPedido(id, estado); cargar(); }
+    try {
+      await api.cambiarEstadoPedido(id, estado);
+      if (detalle[id]) setDetalle({ ...detalle, [id]: await api.pedido(id) });
+      cargar();
+    }
     catch (e) { setError(e); }
   }
 
@@ -81,9 +100,9 @@ export default function Panel() {
                 <td className="text-end">{pesos(p.precio)}</td>
                 <td className={`text-end ${p.stock <= 5 ? 'text-danger fw-bold' : ''}`}>{p.stock}</td>
                 <td className="text-end text-nowrap">
-                  <button className="btn btn-sm btn-outline-success me-1" title="Ingresar mercancía" onClick={() => ingresar(p)}><i className="bi bi-box-arrow-in-down" /></button>
+                  <button className="btn btn-sm btn-outline-success me-1" title="Ingresar mercancía" onClick={() => setDialogo({ tipo: 'stock', producto: p })}><i className="bi bi-box-arrow-in-down" /></button>
                   <Link className="btn btn-sm btn-outline-primary me-1" title="Editar" to={`/admin/productos/${p.id}`}><i className="bi bi-pencil" /></Link>
-                  <button className="btn btn-sm btn-outline-danger" title="Eliminar" onClick={() => eliminar(p)}><i className="bi bi-trash" /></button>
+                  <button className="btn btn-sm btn-outline-danger" title="Eliminar" onClick={() => setDialogo({ tipo: 'eliminar', producto: p })}><i className="bi bi-trash" /></button>
                 </td>
               </tr>
             ))}
@@ -95,10 +114,11 @@ export default function Panel() {
       {pedidos.length === 0 ? <p className="text-muted">Aún no hay pedidos.</p> : (
         <div className="table-responsive">
           <table className="table align-middle">
-            <thead className="table-light"><tr><th>#</th><th>Cliente</th><th>Celular</th><th className="text-end">Total</th><th>Estado</th></tr></thead>
+            <thead className="table-light"><tr><th>#</th><th>Cliente</th><th>Celular</th><th className="text-end">Total</th><th>Estado</th><th /></tr></thead>
             <tbody>
               {pedidos.map((o) => (
-                <tr key={o.id}>
+                <Fragment key={o.id}>
+                <tr>
                   <td>{o.id}</td><td>{o.cliente_nombre}</td><td>{o.cliente_telefono}</td>
                   <td className="text-end">{pesos(o.total)}</td>
                   <td>
@@ -108,12 +128,48 @@ export default function Panel() {
                       {Object.keys(COLORES).map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </td>
+                  <td className="text-end">
+                    <button className="btn btn-sm btn-outline-secondary text-nowrap" onClick={() => verDetalle(o.id)}
+                      aria-expanded={Boolean(detalle[o.id])} aria-label={`Ver productos del pedido ${o.id}`}>
+                      <i className={`bi ${detalle[o.id] ? 'bi-chevron-up' : 'bi-chevron-down'} me-1`} />Productos
+                    </button>
+                  </td>
                 </tr>
+                {detalle[o.id] && (
+                  <tr className="table-light">
+                    <td colSpan={6}>
+                      <table className="table table-sm mb-0 bg-transparent">
+                        <thead><tr><th>Producto</th><th className="text-end">Cantidad</th><th className="text-end">Precio unitario</th><th className="text-end">Subtotal</th></tr></thead>
+                        <tbody>
+                          {detalle[o.id].items.map((it) => (
+                            <tr key={it.producto_id}>
+                              <td>{it.nombre}</td><td className="text-end">{it.cantidad}</td>
+                              <td className="text-end">{pesos(it.precio_unitario)}</td><td className="text-end">{pesos(it.subtotal)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      <Dialogo
+        abierto={Boolean(dialogo)}
+        titulo={dialogo?.tipo === 'stock' ? 'Ingreso de mercancía' : 'Eliminar producto'}
+        mensaje={dialogo?.tipo === 'stock'
+          ? `${dialogo.producto.nombre} · stock actual: ${dialogo.producto.stock}`
+          : dialogo && `¿Seguro que desea eliminar "${dialogo.producto.nombre}"? Esta acción no se puede deshacer.`}
+        campoNumero={dialogo?.tipo === 'stock' ? 'Unidades que ingresan' : null}
+        textoConfirmar={dialogo?.tipo === 'stock' ? 'Ingresar' : 'Eliminar'}
+        variante={dialogo?.tipo === 'stock' ? 'fa' : 'danger'}
+        onConfirmar={confirmarDialogo}
+        onCancelar={cerrarDialogo}
+      />
     </div>
   );
 }
